@@ -9,7 +9,9 @@ class PetRepository(
     private val petDao: PetDao,
     private val careTaskDao: CareTaskDao,
     private val activityLogDao: ActivityLogDao,
-    private val reminderDao: ReminderDao
+    private val reminderDao: ReminderDao,
+    private val vetVisitDao: VetVisitDao,
+    private val vaccinationRecordDao: VaccinationRecordDao
 ) {
 
     val allPets: Flow<List<Pet>> = petDao.getAllPets()
@@ -69,7 +71,7 @@ class PetRepository(
         }
     }
 
-    // REMINDER FUNCTIONS
+    // EXISTING TASK REMINDER FUNCTIONS
 
     suspend fun insertReminder(reminder: Reminder) {
         reminderDao.insertReminder(reminder)
@@ -85,5 +87,43 @@ class PetRepository(
 
     fun getRemindersForTask(careTaskId: Long): Flow<List<Reminder>> {
         return reminderDao.getRemindersForTask(careTaskId)
+    }
+
+    // VET VISIT FUNCTIONS
+
+    suspend fun insertVetVisit(visit: VetVisit) {
+        vetVisitDao.insertVetVisit(visit)
+    }
+
+    suspend fun updateVetVisit(visit: VetVisit) {
+        vetVisitDao.updateVetVisit(visit)
+    }
+
+    suspend fun deleteVetVisit(visit: VetVisit) {
+        vetVisitDao.deleteVetVisit(visit)
+    }
+
+    fun getVetVisitsForPet(petId: Long): Flow<List<VetVisit>> {
+        return vetVisitDao.getVetVisitsForPet(petId)
+    }
+
+    // VACCINATION RECORD FUNCTIONS
+
+    suspend fun insertVaccination(record: VaccinationRecord) {
+        vaccinationRecordDao.insertVaccination(record)
+    }
+
+    suspend fun updateVaccination(record: VaccinationRecord) {
+        vaccinationRecordDao.updateVaccination(record)
+    }
+
+    suspend fun deleteVaccination(record: VaccinationRecord) {
+        vaccinationRecordDao.deleteVaccination(record)
+    }
+
+    fun getVaccinationsForPet(
+        petId: Long
+    ): Flow<List<VaccinationRecord>> {
+        return vaccinationRecordDao.getVaccinationsForPet(petId)
     }
 }

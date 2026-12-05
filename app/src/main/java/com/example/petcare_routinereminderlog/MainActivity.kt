@@ -1,31 +1,37 @@
-
 package com.example.petcare_routinereminderlog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.ui.unit.dp
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
 import androidx.core.content.ContextCompat
+
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+
 import com.example.petcare_routinereminderlog.data.Pet
 import com.example.petcare_routinereminderlog.data.CareTask
+
 import com.example.petcare_routinereminderlog.ui.ReminderScreen
 import com.example.petcare_routinereminderlog.ui.theme.CatFactScreen
-import kotlinx.coroutines.flow.flowOf
 
 class MainActivity : ComponentActivity() {
 
@@ -165,6 +171,14 @@ class MainActivity : ComponentActivity() {
                                 navController.navigate("reminders")
                             },
 
+                            onViewVetVisits = {
+                                navController.navigate("vetVisits")
+                            },
+
+                            onViewVaccinations = {
+                                navController.navigate("vaccinations")
+                            },
+
                             onBack = {
                                 navController.popBackStack()
                             }
@@ -216,6 +230,97 @@ class MainActivity : ComponentActivity() {
                         ActivityHistoryScreen(
                             petName = pet.name,
                             logs = historyLogs,
+
+                            onBack = {
+                                navController.popBackStack()
+                            }
+                        )
+                    }
+                }
+
+                // VET VISITS
+                composable("vetVisits") {
+
+                    selectedPet?.let { pet ->
+
+                        val vetVisitsFlow = remember(pet.id) {
+                            petViewModel.getVetVisitsForPet(pet.id)
+                        }
+
+                        val vetVisits by vetVisitsFlow
+                            .collectAsStateWithLifecycle(
+                                initialValue = emptyList()
+                            )
+
+                        VetVisitsScreen(
+                            petName = pet.name,
+                            visits = vetVisits,
+
+
+                            onAddVisit = { veterinarianName, appointmentDateTime, notes ->
+
+                                petViewModel.addVetVisit(
+                                    petId = pet.id,
+                                    veterinarianName = veterinarianName,
+                                    appointmentDateTime = appointmentDateTime,
+                                    notes = notes
+                                )
+
+                                ReminderScheduler.scheduleVetVisitReminder(
+                                    context = this@MainActivity,
+                                    petId = pet.id,
+                                    petName = pet.name,
+                                    veterinarianName = veterinarianName,
+                                    appointmentDateTime = appointmentDateTime
+                                )
+                            },
+
+
+                            onDeleteVisit = { visit ->
+                                petViewModel.deleteVetVisit(visit)
+                            },
+
+                            onBack = {
+                                navController.popBackStack()
+                            }
+                        )
+                    }
+                }
+
+                // VACCINATION RECORDS
+                composable("vaccinations") {
+
+                    selectedPet?.let { pet ->
+
+                        val vaccinationFlow = remember(pet.id) {
+                            petViewModel.getVaccinationsForPet(pet.id)
+                        }
+
+                        val vaccinationRecords by vaccinationFlow
+                            .collectAsStateWithLifecycle(
+                                initialValue = emptyList()
+                            )
+
+                        VaccinationScreen(
+                            petName = pet.name,
+                            records = vaccinationRecords,
+
+                            onAddVaccination = {
+                                    vaccineName,
+                                    vaccinationDate,
+                                    nextDueDate ->
+
+                                petViewModel.addVaccination(
+                                    petId = pet.id,
+                                    vaccineName = vaccineName,
+                                    vaccinationDate = vaccinationDate,
+                                    nextDueDate = nextDueDate
+                                )
+                            },
+
+                            onDeleteVaccination = { record ->
+                                petViewModel.deleteVaccination(record)
+                            },
 
                             onBack = {
                                 navController.popBackStack()
@@ -288,6 +393,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+// HOME SCREEN
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PetCareHomeScreen(
@@ -297,15 +404,15 @@ fun PetCareHomeScreen(
     onSelectPet: (Pet) -> Unit,
     onOpenCatFacts: () -> Unit
 ) {
-    androidx.compose.material3.Scaffold(
+    Scaffold(
         topBar = {
-            androidx.compose.material3.TopAppBar(
+            TopAppBar(
                 title = { Text("🐾 PetCare") }
             )
         }
     ) { padding ->
 
-        androidx.compose.foundation.lazy.LazyColumn(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -315,7 +422,7 @@ fun PetCareHomeScreen(
             item {
                 Text(
                     text = "Your Pets, Your Care!",
-                    style = androidx.compose.material3.MaterialTheme.typography.headlineSmall
+                    style = MaterialTheme.typography.headlineSmall
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -340,7 +447,7 @@ fun PetCareHomeScreen(
 
                 Text(
                     text = "My Pets",
-                    style = androidx.compose.material3.MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleLarge
                 )
             }
 
@@ -357,7 +464,7 @@ fun PetCareHomeScreen(
                     ) {
                         Text(
                             text = pet.name,
-                            style = androidx.compose.material3.MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium
                         )
 
                         Text("Type: ${pet.type}")

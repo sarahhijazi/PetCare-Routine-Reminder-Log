@@ -1,4 +1,5 @@
 
+
 package com.example.petcare_routinereminderlog
 
 import android.app.NotificationChannel
@@ -14,19 +15,24 @@ class ReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
 
-        val taskTitle = intent.getStringExtra("taskTitle")
-            ?: "Pet care reminder"
+        val notificationTitle =
+            intent.getStringExtra("notificationTitle")
+                ?: "🐾 Pet Care Reminder"
+
+        val notificationText =
+            intent.getStringExtra("notificationText")
+                ?: intent.getStringExtra("taskTitle")
+                ?: "You have a pet care reminder."
 
         val channelId = "pet_care_reminders"
 
-        // Create notification channel for Android 8 and above
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
                 "Pet Care Reminders",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifications for your pet care tasks"
+                description = "Notifications for pet care and vet appointments"
             }
 
             val manager = context.getSystemService(
@@ -36,19 +42,21 @@ class ReminderReceiver : BroadcastReceiver() {
             manager.createNotificationChannel(channel)
         }
 
-        // Build the notification
         val notification = NotificationCompat.Builder(
             context,
             channelId
         )
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("🐾 Pet Care Reminder")
-            .setContentText(taskTitle)
+            .setContentTitle(notificationTitle)
+            .setContentText(notificationText)
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText(notificationText)
+            )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .build()
 
-        // Display the notification
         try {
             NotificationManagerCompat.from(context)
                 .notify(System.currentTimeMillis().toInt(), notification)
@@ -57,3 +65,4 @@ class ReminderReceiver : BroadcastReceiver() {
         }
     }
 }
+

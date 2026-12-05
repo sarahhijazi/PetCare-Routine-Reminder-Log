@@ -11,9 +11,11 @@ import androidx.room.RoomDatabase
         Pet::class,
         CareTask::class,
         ActivityLog::class,
-        Reminder::class
+        Reminder::class,
+        VetVisit::class,
+        VaccinationRecord::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class PetDatabase : RoomDatabase() {
@@ -25,6 +27,10 @@ abstract class PetDatabase : RoomDatabase() {
     abstract fun activityLogDao(): ActivityLogDao
 
     abstract fun reminderDao(): ReminderDao
+
+    abstract fun vetVisitDao(): VetVisitDao
+
+    abstract fun vaccinationRecordDao(): VaccinationRecordDao
 
     companion object {
 
@@ -42,7 +48,8 @@ abstract class PetDatabase : RoomDatabase() {
                     .addMigrations(
                         MIGRATION_1_2,
                         MIGRATION_2_3,
-                        MIGRATION_3_4
+                        MIGRATION_3_4,
+                        MIGRATION_4_5
                     )
                     .build()
 

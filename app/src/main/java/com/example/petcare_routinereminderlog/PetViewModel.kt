@@ -14,15 +14,15 @@ class PetViewModel(application: Application) :
     private val database =
         PetDatabase.getDatabase(application)
 
-
     private val repository = PetRepository(
         database,
         database.petDao(),
         database.careTaskDao(),
         database.activityLogDao(),
-        database.reminderDao()
+        database.reminderDao(),
+        database.vetVisitDao(),
+        database.vaccinationRecordDao()
     )
-
 
     val allPets = repository.allPets.stateIn(
         scope = viewModelScope,
@@ -30,18 +30,12 @@ class PetViewModel(application: Application) :
         initialValue = emptyList()
     )
 
-    fun addPet(
-        name: String,
-        type: String,
-        age: Int
-    ) {
+    // PET FUNCTIONS
+
+    fun addPet(name: String, type: String, age: Int) {
         viewModelScope.launch {
             repository.insertPet(
-                Pet(
-                    name = name,
-                    type = type,
-                    age = age
-                )
+                Pet(name = name, type = type, age = age)
             )
         }
     }
@@ -52,9 +46,9 @@ class PetViewModel(application: Application) :
         }
     }
 
-    fun getTasksForPet(
-        petId: Long
-    ): Flow<List<CareTask>> {
+    // CARE TASK FUNCTIONS
+
+    fun getTasksForPet(petId: Long): Flow<List<CareTask>> {
         return repository.getTasksForPet(petId)
     }
 
@@ -88,19 +82,19 @@ class PetViewModel(application: Application) :
         }
     }
 
-
     fun completeTask(task: CareTask) {
         viewModelScope.launch {
             repository.completeTask(task)
         }
     }
 
+    // ACTIVITY HISTORY
 
-    fun getActivityHistory(
-        petId: Long
-    ): Flow<List<ActivityLog>> {
+    fun getActivityHistory(petId: Long): Flow<List<ActivityLog>> {
         return repository.getLogsForPet(petId)
     }
+
+    // EXISTING TASK REMINDERS
 
     fun addReminder(
         careTaskId: Long,
@@ -128,8 +122,85 @@ class PetViewModel(application: Application) :
         }
     }
 
-    fun getRemindersForTask(careTaskId: Long): Flow<List<Reminder>> =
-        repository.getRemindersForTask(careTaskId)
+    fun getRemindersForTask(
+        careTaskId: Long
+    ): Flow<List<Reminder>> {
+        return repository.getRemindersForTask(careTaskId)
+    }
 
+    // VET VISITS
 
+    fun addVetVisit(
+        petId: Long,
+        veterinarianName: String,
+        appointmentDateTime: Long,
+        notes: String
+    ) {
+        viewModelScope.launch {
+            repository.insertVetVisit(
+                VetVisit(
+                    petId = petId,
+                    veterinarianName = veterinarianName,
+                    appointmentDateTime = appointmentDateTime,
+                    notes = notes
+                )
+            )
+        }
+    }
+
+    fun updateVetVisit(visit: VetVisit) {
+        viewModelScope.launch {
+            repository.updateVetVisit(visit)
+        }
+    }
+
+    fun deleteVetVisit(visit: VetVisit) {
+        viewModelScope.launch {
+            repository.deleteVetVisit(visit)
+        }
+    }
+
+    fun getVetVisitsForPet(
+        petId: Long
+    ): Flow<List<VetVisit>> {
+        return repository.getVetVisitsForPet(petId)
+    }
+
+    // VACCINATION RECORDS
+
+    fun addVaccination(
+        petId: Long,
+        vaccineName: String,
+        vaccinationDate: Long,
+        nextDueDate: Long?
+    ) {
+        viewModelScope.launch {
+            repository.insertVaccination(
+                VaccinationRecord(
+                    petId = petId,
+                    vaccineName = vaccineName,
+                    vaccinationDate = vaccinationDate,
+                    nextDueDate = nextDueDate
+                )
+            )
+        }
+    }
+
+    fun updateVaccination(record: VaccinationRecord) {
+        viewModelScope.launch {
+            repository.updateVaccination(record)
+        }
+    }
+
+    fun deleteVaccination(record: VaccinationRecord) {
+        viewModelScope.launch {
+            repository.deleteVaccination(record)
+        }
+    }
+
+    fun getVaccinationsForPet(
+        petId: Long
+    ): Flow<List<VaccinationRecord>> {
+        return repository.getVaccinationsForPet(petId)
+    }
 }
