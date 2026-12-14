@@ -2,6 +2,7 @@
 package com.example.petcare_routinereminderlog
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.petcare_routinereminderlog.data.*
@@ -23,6 +24,8 @@ class PetViewModel(application: Application) :
         database.vetVisitDao(),
         database.vaccinationRecordDao()
     )
+
+    // PET LIST
 
     val allPets = repository.allPets.stateIn(
         scope = viewModelScope,
@@ -94,7 +97,7 @@ class PetViewModel(application: Application) :
         return repository.getLogsForPet(petId)
     }
 
-    // EXISTING TASK REMINDERS
+    // TASK REMINDERS
 
     fun addReminder(
         careTaskId: Long,
@@ -202,5 +205,48 @@ class PetViewModel(application: Application) :
         petId: Long
     ): Flow<List<VaccinationRecord>> {
         return repository.getVaccinationsForPet(petId)
+    }
+
+    // PET PHOTOS
+
+    private val petPhotoDao = database.petPhotoDao()
+
+    fun getPhotosForPet(petId: Long): Flow<List<PetPhoto>> {
+        return petPhotoDao.getPhotosForPet(petId)
+    }
+
+    fun addPetPhoto(petId: Long, imageUri: Uri) {
+        viewModelScope.launch {
+            val imagePath = PetPhotoStorage.saveImage(
+                getApplication(),
+                imageUri,
+                petId
+            )
+
+            petPhotoDao.insertPhoto(
+                PetPhoto(
+                    petId = petId,
+                    imagePath = imagePath
+                )
+            )
+        }
+    }
+
+    fun deletePetPhoto(photo: PetPhoto) {
+        viewModelScope.launch {
+            petPhotoDao.deletePhoto(photo)
+            PetPhotoStorage.deleteImage(photo.imagePath)
+        }
+    }
+
+    fun setProfilePhoto(photo: PetPhoto) {
+        viewModelScope.launch {
+            petPhotoDao.removeProfilePhoto(photo.petId)
+
+            petPhotoDao.setProfilePhoto(
+                photoId = photo.id,
+                petId = photo.petId
+            )
+        }
     }
 }
